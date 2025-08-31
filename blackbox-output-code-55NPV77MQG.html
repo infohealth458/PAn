@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Shop Inventory Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .nav {
+            background: #2d3748;
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+            gap: 10px;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            background: #4a5568;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .nav-btn:hover {
+            background: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn.active {
+            background: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #38a169;
+            color: white;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .notification {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: #fed7d7;
+            color: #c53030;
+            border-left: 4px solid #c53030;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .product-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #f7fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #a0aec0;
+        }
+        
+        .low-stock {
+            background: #fefcbf;
+        }
+        
+        .out-of-stock {
+            background: #fed7d7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Mobile Shop Inventory System</h1>
+            <p>Complete inventory management for your mobile shop</p>
+        </div>
+        
+        <div class="nav">
+            <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+            <button class="nav-btn" data-section="products">Products</button>
+            <button class="nav-btn" data-section="sales">Sales</button>
+            <button class="nav-btn" data-section="customers">Customers</button>
+            <button class="nav-btn" data-system="reports">Reports</button>
+        </div>
+        
+        <div class="content">
+            <!-- Dashboard Section -->
+            <div class="section active" id="dashboard">
+                <h2>Dashboard Overview</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3>Total Products</h3>
+                        <div class="stat-number" id="totalProducts">0</div>
+                        <p>Items in inventory</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Sales</h3>
+                        <div class="stat-number" id="totalSales">0</div>
+                        <p>Sales transactions</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Revenue</h3>
+                        <div class="stat-number" id="totalRevenue">$0</div>
+                        <p>Total earnings</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Customers</h3>
+                        <div class="stat-number" id="totalCustomers">0</div>
+                        <p>Registered customers</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Recent Sales</h3>
+                    <div id="recentSales">
+                        <p class="text-gray-500">No recent sales</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Low Stock Alert</h3>
+                    <div id="lowStockAlert">
+                        <p class="text-gray-500">All products are well stocked</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Section -->
+            <div class="section" id="products">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Product Management</h2>
+                    <button class="btn btn-primary" onclick="openAddProductModal()">
+                        <i class="fas fa-plus"></i> Add New Product
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTable">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 20px; color: #a0aec0;">
+                                    No products added yet
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Sales Section -->
+            <div class="section" id="sales">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Sales Management</h2>
+                    <button class="btn btn-primary" onclick="openNewSaleModal()">
+                        <i class="fas fa-cart-plus"></i> New Sale
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sale ID</th>
+                                <th>Customer</th>
+                                <th>Products</th>
+                                <th>Total Amount</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTable">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 20px; color: #a0aec0;">
+                                    No sales recorded yet
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Customers Section -->
+            <div class="section" id="customers">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Customer Management</h2>
+                    <button class="btn btn-primary" onclick="openAddCustomerModal()">
+                        <i class="fas fa-user-plus"></i> Add Customer
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Total Spent</th>
+                                <th>Last Purchase</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTable">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 20px; color: #a0aec0;">
+                                    No customers added yet
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Reports Section -->
+            <div class="section" id="reports">
+                <h2>Sales Reports</h2>
+                
+                <div class="card">
+                    <h3>Sales Summary</h3>
+                    <div id="salesReport">
+                        <p class="text-gray-500">No sales data available for reports</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Top Selling Products</h3>
+                    <div id="topProducts">
+                        <p class="text-gray-500">No sales data available</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <h2>Add New Product</h2>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="productName" required placeholder="e.g., iPhone 14">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="Smartphone">Smartphone</option>
+                        <option value="Tablet">Tablet</option>
+                        <option value="Accessory">Accessory</option>
+                        <option value="Parts">Parts</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price ($)</label>
+                    <input type="number" id="productPrice" required min="0" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Stock Quantity</label>
+                    <input type="number" id="productStock" required min="0" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Description (Optional)</label>
+                    <textarea id="productDescription" placeholder="Product details..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Add Product</button>
+            </form>
+            <button class="btn btn-danger" style="width: 100%; margin-top: 10px;" onclick="closeModal('addProductModal')">Cancel</button>
+        </div>
+    </div>
+
+    <!-- New Sale Modal -->
+    <div class="modal" id="newSaleModal">
+        <div class="modal-content">
+            <h2>New Sale</h2>
+            <form id="saleForm">
+                <div class="form-group">
+                    <label>Select Customer</label>
+                    <select id="saleCustomer" required>
+                        <option value="">Select Customer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Select Product</label>
+                    <select id="saleProduct" required>
+                        <option value="">Select Product</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="saleQuantity" required min="1" value="1">
+                </div>
+                <div id="saleDetails" style="background: #f7fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: none;">
+                    <p><strong>Product:</strong> <span id="selectedProduct"></span></p>
+                    <p><strong>Price:</strong> $<span id="selectedPrice">0</span></p>
+                    <p><strong>Available Stock:</strong> <span id="availableStock">0</span></p>
+                    <p><strong>Total:</strong> $<span id="saleTotal">0</span></p>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Complete Sale</button>
+            </form>
+            <button class="btn btn-danger" style="width: 100%; margin-top: 10px;" onclick="closeModal('newSaleModal')">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div class="modal" id="addCustomerModal">
+        <div class="modal-content">
+            <h2>Add New Customer</h2>
+            <form id="customerForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="customerName" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="customerPhone" required placeholder="+1234567890">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="customerEmail" placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="customerAddress" placeholder="Customer address..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Add Customer</button>
+            </form>
+            <button class="btn btn-danger" style="width: 100%; margin-top: 10px;" onclick="closeModal('addCustomerModal')">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let products = JSON.parse(localStorage.getItem('mobileShopProducts')) || [];
+        let sales = JSON.parse(localStorage.getItem('mobileShopSales')) || [];
+        let customers = JSON.parse(localStorage.getItem('mobileShopCustomers')) || [];
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboard();
+            loadProducts();
+            loadSales();
+            loadCustomers();
+            setupNavigation();
+            
+            // Form submissions
+            document.getElementById('productForm').addEventListener('submit', addProduct);
+            document.getElementById('saleForm').addEventListener('submit', processSale);
+            document.getElementById('customerForm').addEventListener('submit', addCustomer);
+            
+            // Sale form interactions
+            document.getElementById('saleProduct').addEventListener('change', updateSaleDetails);
+            document.getElementById('saleQuantity').addEventListener('input', updateSaleDetails);
+        });
+        
+        // Navigation
+        function setupNavigation() {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const sectionId = this.getAttribute('data-section');
+                    
+                    // Update active button
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected section
+                    document.querySelectorAll('.section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+        }
+        
+        // Modal functions
+        function openAddProductModal() {
+            document.getElementById('addProductModal').style.display = 'flex';
+        }
+        
+        function openNewSaleModal() {
+            // Populate customer and product dropdowns
+            const customerSelect = document.getElementById('saleCustomer');
+            customerSelect.innerHTML = '<option value="">Select Customer</option>';
+            customers.forEach(customer => {
+                customerSelect.innerHTML += `<option value="${customer.id}">${customer.name} (${customer.phone})</option>`;
+            });
+            
+            const productSelect = document.getElementById('saleProduct');
+            productSelect.innerHTML = '<option value="">Select Product</option>';
+            products.forEach(product => {
+                if (product.stock > 0) {
+                    productSelect.innerHTML += `<option value="${product.id}">${product.name} - $${product.price} (Stock: ${product.stock})</option>`;
+                }
+            });
+            
+            document.getElementById('newSaleModal').style.display = 'flex';
+        }
+        
+        function openAddCustomerModal() {
+            document.getElementById('addCustomerModal').style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Update sale details when product or quantity changes
+        function updateSaleDetails() {
+            const productId = document.getElementById('saleProduct').value;
+            const quantity = parseInt(document.getElementById('saleQuantity').value) || 0;
+            
+            if (productId) {
+                const product = products.find(p => p.id == productId);
+                if (product) {
+                    document.getElementById('selectedProduct').textContent = product.name;
+                    document.getElementById('selectedPrice').textContent = product.price;
+                    document.getElementById('availableStock').textContent = product.stock;
+                    
+                    const total = product.price * quantity;
+                    document.getElementById('saleTotal').textContent = total.toFixed(2);
+                    
+                    document.getElementById('saleDetails').style.display = 'block';
+                    
+                    // Validate quantity
+                    if (quantity > product.stock) {
+                        document.getElementById('saleQuantity').value = product.stock;
+                        updateSaleDetails();
+                    }
+                }
+            } else {
+                document.getElementById('saleDetails').style.display = 'none';
+            }
+        }
+        
+        // Add new product
+        function addProduct(e) {
+            e.preventDefault();
+            
+            const newProduct = {
+                id: Date.now(),
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                stock: parseInt(document.getElementById('productStock').value),
+                description: document.getElementById('productDescription').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            products.push(newProduct);
+            saveData();
+            loadProducts();
+            updateDashboard();
+            closeModal('addProductModal');
+            
+            // Reset form
+            document.getElementById('productForm').reset();
+            
+            alert('Product added successfully!');
+        }
+        
+        // Process a new sale
+        function processSale(e) {
+            e.preventDefault();
+            
+            const customerId = document.getElementById('saleCustomer').value;
+            const productId = document.getElementById('saleProduct').value;
+            const quantity = parseInt(document.getElementById('saleQuantity').value);
+            
+            if (!customerId || !productId || quantity <= 0) {
+                alert('Please fill all fields correctly');
+                return;
+            }
+            
+            const product = products.find(p => p.id == productId);
+            const customer = customers.find(c => c.id == customerId);
+            
+            if (product.stock < quantity) {
+                alert('Not enough stock available');
+                return;
+            }
+            
+            // Update product stock
+            product.stock -= quantity;
+            
+            // Create sale record
+            const sale = {
+                id: Date.now(),
+                customerId: customerId,
+                customerName: customer.name,
+                productId: productId,
+                productName: product.name,
+                quantity: quantity,
+                unitPrice: product.price,
+                totalAmount: product.price * quantity,
+                saleDate: new Date().toISOString()
+            };
+            
+            sales.push(sale);
+            
+            // Update customer total spent
+            customer.totalSpent = (customer.totalSpent || 0) + sale.totalAmount;
+            customer.lastPurchase = sale.saleDate;
+            
+            saveData();
+            loadSales();
+            loadProducts();
+            updateDashboard();
+            closeModal('newSaleModal');
+            
+            // Reset form
+            document.getElementById('saleForm').reset();
+            document.getElementById('saleDetails').style.display = 'none';
+            
+            alert(`Sale completed successfully! Total: $${sale.totalAmount.toFixed(2)}`);
+        }
+        
+        // Add new customer
+        function addCustomer(e) {
+            e.preventDefault();
+            
+            const newCustomer = {
+                id: Date.now(),
+                name: document.getElementById('customerName').value,
+                phone: document.getElementById('customerPhone').value,
+                email: document.getElementById('customerEmail').value,
+                address: document.getElementById('customerAddress').value,
+                totalSpent: 0,
+                registeredDate: new Date().toISOString()
+            };
+            
+            customers.push(newCustomer);
+            saveData();
+            loadCustomers();
+            updateDashboard();
+            closeModal('addCustomerModal');
+            
+            // Reset form
+            document.getElementById('customerForm').reset();
+            
+            alert('Customer added successfully!');
+        }
+        
+        // Load products table
+        function loadProducts() {
+            const table = document.getElementById('productsTable');
+            
+            if (products.length === 0) {
+                table.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px; color: #a0aec0;">No products added yet</td></tr>';
+                return;
+            }
+            
+            table.innerHTML = '';
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                if (product.stock < 5) row.className = product.stock === 0 ? 'out-of-stock' : 'low-stock';
+                
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="product-image">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div>
+                                <strong>${product.name}</strong>
+                                <div style="font-size: 0.9em; color: #718096;">${product.category}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${product.category}</td>
+                    <td>$${product.price.toFixed(2)}</td>
+                    <td>${product.stock}</td>
+                    <td>
+                        <span style="padding: 4px 8px; border-radius: 12px; font-size: 0.8em; 
+                            background: ${product.stock === 0 ? '#fed7d7' : product.stock < 5 ? '#fefcbf' : '#c6f6d5'}; 
+                            color: ${product.stock === 0 ? '#c53030' : product.stock < 5 ? '#744210' : '#22543d'}">
+                            ${product.stock === 0 ? 'Out of Stock' : product.stock < 5 ? 'Low Stock' : 'In Stock'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteProduct(${product.id})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+        
+        // Load sales table
+        function loadSales() {
+            const table = document.getElementById('salesTable');
+            
+            if (sales.length === 0) {
+                table.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px; color: #a0aec0;">No sales recorded yet</td></tr>';
+                return;
+            }
+            
+            // Sort sales by date (newest first)
+            const sortedSales = [...sales].sort((a, b) => new Date(b.saleDate) - new Date(a.saleDate));
+            
+            table.innerHTML = '';
+            sortedSales.forEach(sale => {
+                const date = new Date(sale.saleDate);
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>#${sale.id.toString().slice(-6)}</td>
+                    <td>${sale.customerName}</td>
+                    <td>${sale.quantity} x ${sale.productName}</td>
+                    <td>$${sale.totalAmount.toFixed(2)}</td>
+                    <td>${date.toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteSale(${sale.id})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+        
+        // Load customers table
+        function loadCustomers() {
+            const table = document.getElementById('customersTable');
+            
+            if (customers.length === 0) {
+                table.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px; color: #a0aec0;">No customers added yet</td></tr>';
+                return;
+            }
+            
+            table.innerHTML = '';
+            customers.forEach(customer => {
+                const registeredDate = new Date(customer.registeredDate);
+                const lastPurchase = customer.lastPurchase ? new Date(customer.lastPurchase).toLocaleDateString() : 'Never';
+                
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${customer.name}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.email || 'N/A'}</td>
+                    <td>$${(customer.totalSpent || 0).toFixed(2)}</td>
+                    <td>${lastPurchase}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteCustomer(${customer.id})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+        
+        // Update dashboard stats
+        function updateDashboard() {
+            // Update stats numbers
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('totalSales').textContent = sales.length;
+            document.getElementById('totalRevenue').textContent = '$' + sales.reduce((sum, sale) => sum + sale.totalAmount, 0).toFixed(2);
+            document.getElementById('totalCustomers').textContent = customers.length;
+            
+            // Update recent sales
+            const recentSalesDiv = document.getElementById('recentSales');
+            const recentSales = [...sales].sort((a, b) => new Date(b.saleDate) - new Date(a.saleDate)).slice(0, 5);
+            
+            if (recentSales.length === 0) {
+                recentSalesDiv.innerHTML = '<p class="text-gray-500">No recent sales</p>';
+            } else {
+                let html = '';
+                recentSales.forEach(sale => {
+                    const date = new Date(sale.saleDate);
+                    html += `
+                        <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #e2e8f0;">
+                            <div>${sale.productName}</div>
+                            <div>${sale.quantity} x $${sale.unitPrice.toFixed(2)}</div>
+                            <div>$${sale.totalAmount.toFixed(2)}</div>
+                            <div>${date.toLocaleDateString()}</div>
+                        </div>
+                    `;
+                });
+                recentSalesDiv.innerHTML = html;
+            }
+            
+            // Update low stock alert
+            const lowStockAlertDiv = document.getElementById('lowStockAlert');
+            const lowStockProducts = products.filter(p => p.stock < 5);
+            
+            if (lowStockProducts.length === 0) {
+                lowStockAlertDiv.innerHTML = '<p class="text-gray-500">All products are well stocked</p>';
+            } else {
+                let html = '';
+                lowStockProducts.forEach(product => {
+                    html += `
+                        <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #e2e8f0; 
+                                background: ${product.stock === 0 ? '#fed7d7' : '#fefcbf'};">
+                            <div>${product.name}</div>
+                            <div>Stock: ${product.stock}</div>
+                            <div>${product.stock === 0 ? 'OUT OF STOCK' : 'LOW STOCK'}</div>
+                        </div>
+                    `;
+                });
+                lowStockAlertDiv.innerHTML = html;
+            }
+        }
+        
+        // Delete functions
+        function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                products = products.filter(p => p.id !== id);
+                saveData();
+                loadProducts();
+                updateDashboard();
+            }
+        }
+        
+        function deleteSale(id) {
+            if (confirm('Are you sure you want to delete this sale?')) {
+                sales = sales.filter(s => s.id !== id);
+                saveData();
+                loadSales();
+                updateDashboard();
+            }
+        }
+        
+        function deleteCustomer(id) {
+            if (confirm('Are you sure you want to delete this customer?')) {
+                customers = customers.filter(c => c.id !== id);
+                saveData();
+                loadCustomers();
+                updateDashboard();
+            }
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('mobileShopProducts', JSON.stringify(products));
+            localStorage.setItem('mobileShopSales', JSON.stringify(sales));
+            localStorage.setItem('mobileShopCustomers', JSON.stringify(customers));
+        }
+        
+        // Export data (simple implementation)
+        function exportData() {
+            const data = {
+                products: products,
+                sales: sales,
+                customers: customers,
+                exportedAt: new Date().toISOString()
+            };
+            
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "mobile-shop-data.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+    </script>
+</body>
+</html>
